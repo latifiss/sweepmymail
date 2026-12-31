@@ -5,6 +5,15 @@ coverage
 cypress/videos
 cypress/screenshots
 .env
+.npmrc
+*.pem
+*.p12
+*.key
+kubeconfig
+id_rsa*
+id_ed25519*
+.aws
+.config/gcloud
 .env.*
 !.env.example
 *.log
