@@ -11,6 +11,7 @@ import { applyAllCategoriesForUser } from "../services/categoryService";
 import { applyAllPriorityKeywordsForUser } from "../services/priorityService";
 import { enforceBatchSize, getSubscriptionContext, TierLimitError } from "../services/subscriptionService";
 import { env } from "../config/env";
+import { reserveAiCredit } from "../services/billingService";
 
 function toApiError(err: any) {
   const details = err?.response?.data || err?.errors || err?.stack || undefined;
@@ -108,6 +109,7 @@ export const generateEmail = async (req: Request, res: Response) => {
   try {
     if (!env.OPENROUTER_API_KEY) return res.status(500).json({ ok: false, error: "AI generation is not configured" });
 
+    await reserveAiCredit((req as any).user.id as string);
     const instruction = requiredString(req.body?.instruction, "instruction");
     const recipientContext = typeof req.body?.recipientContext === "string" ? req.body.recipientContext.trim() : "";
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -154,7 +156,8 @@ export const generateEmail = async (req: Request, res: Response) => {
 
     return res.json({ ok: true, subject: parsed.subject.trim(), body: parsed.body.trim() });
   } catch (err: any) {
-    return res.status(502).json({ ok: false, error: err?.message || "AI generation failed" });
+    const status = err?.status === 402 ? 402 : 502;
+    return res.status(status).json({ ok: false, code: err?.code || "AI_GENERATION_FAILED", error: err?.message || "AI generation failed" });
   }
 };
 
