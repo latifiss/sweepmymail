@@ -234,3 +234,26 @@
     font-size: 14px;
   }
 }
+
+.billing-usage-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 12px auto 0;
+  padding: 12px 16px;
+  width: calc(100% - 40px);
+  max-width: 720px;
+  border: 1px solid #e6d7a7;
+  background: #fff9e9;
+  color: #5d4814;
+  font-family: ui.font(family-sans);
+  > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  strong { font-size: 13px; font-weight: 700; }
+  span { font-size: 12px; line-height: 1.45; }
+  a { flex: none; color: #162550; font-size: 12px; font-weight: 700; text-decoration: underline; }
+  &--exhausted { border-color: #e6b7b7; background: #fff1f1; color: #842c2c; }
+}
+@media (max-width: 560px) {
+  .billing-usage-notice { align-items: flex-start; flex-direction: column; width: calc(100% - 24px); margin-top: 8px; }
+}
