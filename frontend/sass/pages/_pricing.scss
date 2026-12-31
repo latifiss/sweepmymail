@@ -208,3 +208,48 @@
     width: 100%;
   }
 }
+
+.pricing-page__subtitle {
+  max-width: 620px; margin: -12px 0 8px; color: #536078;
+  font-family: ui.font(family-sans); font-size: 15px; line-height: 1.6; text-align: center;
+}
+.pricing-page__grid {
+  max-width: 1120px; grid-template-columns: 1fr;
+  @include ui.respond-to(md) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @include ui.respond-to(lg) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.pricing-card__badge {
+  gap: 9px;
+  span { font-family: ui.font(family-sans); font-weight: 700; color: #162550; }
+  small { margin-left: auto; padding: 4px 7px; background: #e7f6ed; color: #21633b; font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+}
+.pricing-card__description {
+  min-height: 54px; margin: 0; padding: 0 16px 14px;
+  border-left: 1px solid ui.color(quill-gray); border-right: 1px solid ui.color(quill-gray);
+  color: #59647a; font-family: ui.font(family-sans); font-size: 13px; line-height: 1.5;
+}
+.pricing-card__credits {
+  display: flex; align-items: baseline; gap: 6px; padding: 12px 16px;
+  border: 1px solid ui.color(quill-gray); border-bottom: 0;
+  strong { color: #162550; font-size: 25px; }
+  span { color: #59647a; font-size: 12px; }
+}
+.pricing-card--featured { box-shadow: 0 8px 30px rgba(22, 37, 80, .10); border-top: 3px solid #0a6f50; }
+.pricing-card__button {
+  width: 100%; min-height: 44px; border: 0; padding: 10px 14px;
+  background: #162550; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  transition: opacity .18s ease, transform .18s ease;
+  &:hover:not(:disabled) { opacity: .9; transform: translateY(-1px); }
+  &:disabled { cursor: not-allowed; opacity: .55; }
+}
+.pricing-page__footnote { max-width: 760px; margin: 0; color: #697386; font-family: ui.font(family-sans); font-size: 12px; line-height: 1.6; text-align: center; }
+.pricing-current-plan {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  width: 100%; max-width: 900px; padding: 14px 18px; border: 1px solid ui.color(quill-gray); background: #fff; font-family: ui.font(family-sans);
+  > div { display: flex; flex-direction: column; gap: 4px; }
+  strong { color: #162550; font-size: 14px; }
+  span { color: #59647a; font-size: 12px; }
+  button { border: 0; padding: 9px 13px; background: #162550; color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+}
+.pricing-error { margin: 0; color: #a32626; font-size: 13px; text-align: center; }
+@media (max-width: 560px) { .pricing-current-plan { align-items: flex-start; flex-direction: column; } }
