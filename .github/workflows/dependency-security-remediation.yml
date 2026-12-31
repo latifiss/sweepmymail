@@ -1,0 +1,68 @@
+name: Dependency security remediation
+
+on:
+  push:
+    branches:
+      - chore/dependency-security-remediation
+
+permissions:
+  contents: write
+
+jobs:
+  remediate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 36
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Apply compatible backend security fixes
+        working-directory: backend
+        shell: bash
+        run: |
+          npm audit fix --package-lock-only || true
+          npm ci
+          npm audit --json > ../backend-audit.json || true
+          npm run typecheck
+          npm test
+          npm run build
+
+      - name: Apply compatible frontend security fixes
+        working-directory: frontend
+        shell: bash
+        run: |
+          npm audit fix --package-lock-only || true
+          npm ci
+          npm audit --json > ../frontend-audit.json || true
+          npm run build
+
+      - name: Upload audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit-reports
+          path: |
+            backend-audit.json
+            frontend-audit.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Commit updated lockfiles
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend/package-lock.json frontend/package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: refresh dependency lockfiles [skip ci]"
+            git push origin HEAD:chore/dependency-security-remediation
+          fi
