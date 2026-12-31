@@ -8,7 +8,6 @@ import emailRoutes from "./routes/emailRoutes";
 import scheduledEmailRoutes from "./routes/scheduledEmailRoutes";
 import automationRoutes from "./routes/automationRoutes";
 import agentRoutes from "./routes/agentRoutes";
-import stripeRoutes from "./routes/stripeRoutes";
 import dailySummaryRoutes from "./routes/dailySummaryRoutes";
 import subscriptionRoutes from "./routes/subscriptionRoutes";
 import { handlePaddleWebhook } from "./controllers/paddleWebhookController";
@@ -27,7 +26,6 @@ export function createApp() {
   app.use("/scheduled-emails", scheduledEmailRoutes);
   app.use("/automations", automationRoutes);
   app.use("/agent", agentRoutes);
-  app.use("/stripe", stripeRoutes);
   app.use("/daily-summary", dailySummaryRoutes);
   app.use("/subscriptions", subscriptionRoutes);
   app.use(function onError(err: any, req: express.Request, res: express.Response, next: express.NextFunction) { if (res.headersSent) return next(err); const status = err.statusCode || err.status || 500; res.status(status).json({ error: process.env.NODE_ENV === "development" ? err.message : "Internal server error", ...(process.env.NODE_ENV === "development" ? { stack: err.stack } : {}) }); });
