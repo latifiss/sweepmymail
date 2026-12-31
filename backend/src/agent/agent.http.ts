@@ -8,7 +8,8 @@ export function getRequestId(req: Request) {
 
 export function agentErrorResponse(res: Response, error: unknown, requestId?: string) {
   const runtime = error instanceof AgentRuntimeError ? error : undefined;
-  const status = runtime?.status || 500;
+  const billing = error as { status?: number; code?: string; message?: string };
+  const status = runtime?.status || billing?.status || 500;
   if (runtime?.retryAfter) res.setHeader("Retry-After", String(runtime.retryAfter));
-  return res.status(status).json({ error: { code: runtime?.code || "AGENT_INTERNAL_ERROR", message: runtime?.message || "Magic Mail could not complete that request.", requestId: requestId || null, retryable: status === 429 || status >= 500 } });
+  return res.status(status).json({ error: { code: runtime?.code || billing?.code || "AGENT_INTERNAL_ERROR", message: runtime?.message || billing?.message || "Magic Mail could not complete that request.", requestId: requestId || null, retryable: status === 429 || status >= 500 } });
 }
