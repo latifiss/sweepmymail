@@ -1,6 +1,6 @@
 -- MyMagicMail billing, subscription state, monthly AI credits, and webhook idempotency.
 create table if not exists billing_subscriptions (
-  user_id text primary key references "user"(id) on delete cascade,
+  user_id uuid primary key references users(id) on delete cascade,
   tier text not null default 'free' check (tier in ('free','starter','growth','pro')),
   status text not null default 'active' check (status in ('active','past_due','canceled','paused','inactive')),
   paddle_customer_id text,
@@ -16,7 +16,7 @@ create table if not exists billing_subscriptions (
 create index if not exists billing_subscriptions_customer_idx on billing_subscriptions(paddle_customer_id);
 
 create table if not exists billing_usage_monthly (
-  user_id text not null references "user"(id) on delete cascade,
+  user_id uuid not null references users(id) on delete cascade,
   period_start date not null,
   used_credits integer not null default 0 check (used_credits >= 0),
   credit_limit integer not null check (credit_limit >= 0),
