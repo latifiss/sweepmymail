@@ -372,7 +372,7 @@ export default function ChatPage() {
     <div className="chat-page">
       <div className="chat-page__body">
         <div className="chat-page__rail">
-          <Sidebar chats={chats} plan={billing?.subscription.tier === "pro" || billing?.subscription.tier === "growth" ? "pro" : "free"} onNewChat={handleNewChat} onCupboard={() => setCupboardOpen(true)} onSelectChat={(id) => void loadConversation(id)} onUpgrade={() => window.location.assign("/pricing")} />
+          <Sidebar chats={chats} plan={billing?.subscription.tier || "free"} onNewChat={handleNewChat} onCupboard={() => setCupboardOpen(true)} onSelectChat={(id) => void loadConversation(id)} onUpgrade={() => window.location.assign("/pricing")} />
           <div className={"chat-page__cupboard" + (cupboardOpen ? " chat-page__cupboard--open" : "")}>
             <Cupboard email={email} mailsCount={context?.inbox?.syncedEmails} categoriesCount={context?.categories?.length} priorityCount={context?.inbox?.important} categories={(context?.categories || []).map((c: any) => c.label)} automationsCount={context?.automations?.total} scheduledCount={context?.scheduled?.pending} requestsToday={context?.usage?.requestsToday} requestLimit={context?.usage?.requestLimit} tokensToday={context?.usage?.tokensToday} tokenLimit={context?.usage?.tokenLimit} onClose={() => setCupboardOpen(false)} />
           </div>
