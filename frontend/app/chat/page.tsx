@@ -10,6 +10,7 @@ import ChatResponse from "@/components/chat/chatResponse";
 import ThinkingIndicator from "@/components/chat/thinkingIndicator";
 import type { ResponseAction, ResponseBlock } from "@/components/chat/chat-response-types";
 import { getBetterAuthSession } from "@/lib/auth-session";
+import { getBillingOverview, type BillingOverview } from "@/lib/billing-api";
 import { getAgentContext, getAgentConversation, listAgentConversations, createAgentConversation, deleteAgentConversation, updateAgentConversation, streamAgentMessage, storedMessagesToUI, uiMessageToChatMessage, type AgentConversation, type AgentUIMessage, type ApprovalRequest } from "@/lib/agent-api";
 
 type ChatMessage = { id: string; role: "user" | "agent"; content?: string; response?: ResponseBlock; responses?: ResponseBlock[] };
@@ -184,6 +185,7 @@ export default function ChatPage() {
   const [approval, setApproval] = useState<ApprovalRequest | null>(null);
   const [cupboardOpen, setCupboardOpen] = useState(false);
   const [context, setContext] = useState<any>(null);
+  const [billing, setBilling] = useState<BillingOverview | null>(null);
   const [email, setEmail] = useState("Gmail");
   const abortRef = useRef<AbortController | null>(null);
   const threadRef = useRef<HTMLDivElement | null>(null);
@@ -206,10 +208,10 @@ export default function ChatPage() {
     let cancelled = false;
     (async () => {
       try {
-        const [items, ctx, session] = await Promise.all([listAgentConversations(), getAgentContext(), getBetterAuthSession()]);
+        const [items, ctx, session, plan] = await Promise.all([listAgentConversations(), getAgentContext(), getBetterAuthSession(), getBillingOverview()]);
         if (session?.user?.email) setEmail(session.user.email);
         if (cancelled) return;
-        setConversations(items); setContext(ctx);
+        setConversations(items); setContext(ctx); setBilling(plan);
         const newest = items.find((item) => item.status === "active");
         if (newest) await loadConversation(newest.id);
       } catch {}
@@ -230,7 +232,7 @@ export default function ChatPage() {
       await refreshConversations();
     } catch (e) {
       if ((e as Error).name !== "AbortError") setError(e instanceof Error ? e.message : "Agent request failed");
-    } finally { setThinking(false); }
+    } finally { setThinking(false); void getBillingOverview().then(setBilling).catch(() => undefined); }
   }, [conversationId, refreshConversations]);
 
   const handleSubmit = useCallback(async (content: string) => {
@@ -369,7 +371,7 @@ export default function ChatPage() {
     <div className="chat-page">
       <div className="chat-page__body">
         <div className="chat-page__rail">
-          <Sidebar chats={chats} plan="free" onNewChat={handleNewChat} onCupboard={() => setCupboardOpen(true)} onSelectChat={(id) => void loadConversation(id)} onUpgrade={() => window.location.assign("/pricing")} />
+          <Sidebar chats={chats} plan={billing?.subscription.tier === "pro" || billing?.subscription.tier === "growth" ? "pro" : "free"} onNewChat={handleNewChat} onCupboard={() => setCupboardOpen(true)} onSelectChat={(id) => void loadConversation(id)} onUpgrade={() => window.location.assign("/pricing")} />
           <div className={"chat-page__cupboard" + (cupboardOpen ? " chat-page__cupboard--open" : "")}>
             <Cupboard email={email} mailsCount={context?.inbox?.syncedEmails} categoriesCount={context?.categories?.length} priorityCount={context?.inbox?.important} categories={(context?.categories || []).map((c: any) => c.label)} automationsCount={context?.automations?.total} scheduledCount={context?.scheduled?.pending} requestsToday={context?.usage?.requestsToday} requestLimit={context?.usage?.requestLimit} tokensToday={context?.usage?.tokensToday} tokenLimit={context?.usage?.tokenLimit} onClose={() => setCupboardOpen(false)} />
           </div>
@@ -377,6 +379,18 @@ export default function ChatPage() {
         <div className="chat-page__main">
           <div className="chat-page__header"><AltHeader /></div>
           {error && <div className="chat-page__error" role="alert">{error}</div>}
+          {billing?.usage.warning && !billing.usage.exhausted && (
+            <div className="billing-usage-notice billing-usage-notice--warning" role="status">
+              <div><strong>You&apos;ve used {billing.usage.usagePercent}% of your AI credits.</strong><span>{billing.usage.remainingCredits.toLocaleString()} credits remaining this month. Upgrade to keep working without interruption.</span></div>
+              <a href="/pricing">Upgrade plan</a>
+            </div>
+          )}
+          {billing?.usage.exhausted && (
+            <div className="billing-usage-notice billing-usage-notice--exhausted" role="alert">
+              <div><strong>You&apos;ve used all your AI credits.</strong><span>Your monthly allowance is exhausted. Upgrade your plan to continue using the AI assistant. Your credits reset at the start of next month.</span></div>
+              <a href="/pricing">View plans</a>
+            </div>
+          )}
           {isEmpty ? (
             <div className="chat-page__empty"><div className="chat-page__empty-greeting"><span className="chat-page__empty-hi">HI!</span><span className="chat-page__empty-title">I&apos;m your inbox agent.</span><p className="chat-page__empty-description">Ask me to summarize your inbox, draft a reply, archive a category, or schedule a follow-up. I&apos;ll show you what I find.</p></div></div>
           ) : (
