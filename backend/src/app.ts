@@ -11,13 +11,13 @@ import agentRoutes from "./routes/agentRoutes";
 import stripeRoutes from "./routes/stripeRoutes";
 import dailySummaryRoutes from "./routes/dailySummaryRoutes";
 import subscriptionRoutes from "./routes/subscriptionRoutes";
-import { handleLemonSqueezyWebhook } from "./controllers/subscriptionWebhookController";
+import { handlePaddleWebhook } from "./controllers/paddleWebhookController";
 
 export function createApp() {
   const app = express();
   app.use(cors({ origin: function (origin, callback) { if (!origin) return callback(null, true); if (env.AUTH_TRUSTED_ORIGINS.includes(origin)) return callback(null, true); return callback(new Error("Not allowed by CORS")); }, credentials: true }));
   app.all("/api/auth/*splat", betterAuthHandler);
-  app.post("/subscriptions/webhook/lemonsqueezy", express.raw({ type: "application/json" }), handleLemonSqueezyWebhook);
+  app.post("/subscriptions/webhook/paddle", express.raw({ type: "application/json" }), handlePaddleWebhook);
   app.use(express.json({ limit: "10mb" }));
   app.use(express.urlencoded({ extended: true, limit: "10mb" }));
   app.use(morgan("dev"));
