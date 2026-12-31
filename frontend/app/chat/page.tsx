@@ -89,7 +89,8 @@ function groupAgentResponses(items: ChatMessage[]) {
       (response) => response.kind === "summary" && !response.content.trim() && response.citations.length,
     );
     const prose = flattened.filter(
-      (response) => response.kind === "text" && Boolean(response.content.trim()),
+      (response): response is Extract<ResponseBlock, { kind: "text" }> =>
+        response.kind === "text" && Boolean(response.content.trim()),
     );
     const listResponses = flattened.filter((response) => response.kind === "email-list");
 
