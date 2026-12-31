@@ -1,44 +1,36 @@
 import { Request, Response } from "express";
-import {
-  SUBSCRIPTION_TIER_LIMITS,
-  getSubscriptionContext,
-  setUserSubscriptionTier,
-  TierLimitError,
-} from "../services/subscriptionService";
+import { createPaddleCheckout, createPaddlePortalSession, getBillingOverview, type BillingTier } from "../services/billingService";
 
-export const getMySubscription = async (req: Request, res: Response) => {
-  const userId = (req as any).user.id as string;
+const paidTiers = new Set(["starter", "growth", "pro"]);
+
+export async function getMySubscription(req: Request, res: Response) {
   try {
-    const context = await getSubscriptionContext(userId);
-    return res.json({
-      ok: true,
-      subscription: context.subscription,
-      limits: context.limits,
-      tiers: SUBSCRIPTION_TIER_LIMITS,
-    });
-  } catch (error: any) {
-    return res.status(500).json({ ok: false, error: error.message || String(error) });
+    const user = (req as any).user;
+    return res.json({ ok: true, ...(await getBillingOverview(user.id)) });
+  } catch (error) {
+    console.error("[billing] Failed to load account billing:", error);
+    return res.status(503).json({ ok: false, error: "Billing information is temporarily unavailable." });
   }
-};
+}
 
-export const setMySubscriptionTier = async (req: Request, res: Response) => {
-  const userId = (req as any).user.id as string;
-  const { tier } = req.body as { tier?: string };
+export async function createSubscriptionCheckout(req: Request, res: Response) {
   try {
-    if (!tier) {
-      return res.status(400).json({ ok: false, error: "tier is required" });
-    }
-
-    const subscription = await setUserSubscriptionTier(userId, tier);
-    return res.json({
-      ok: true,
-      subscription,
-      limits: SUBSCRIPTION_TIER_LIMITS[subscription.tier],
-    });
+    const user = (req as any).user;
+    const tier = String(req.body?.tier || "").toLowerCase() as BillingTier;
+    if (!paidTiers.has(tier)) return res.status(400).json({ ok: false, error: "Choose a valid paid plan." });
+    const checkout = await createPaddleCheckout({ id: user.id, email: user.email }, tier as Exclude<BillingTier, "free">);
+    return res.json({ ok: true, ...checkout });
   } catch (error: any) {
-    if (error instanceof TierLimitError) {
-      return res.status(error.status).json({ ok: false, error: error.message });
-    }
-    return res.status(500).json({ ok: false, error: error.message || String(error) });
+    console.error("[billing] Checkout creation failed:", error);
+    return res.status(503).json({ ok: false, error: error.message || "Unable to start checkout." });
   }
-};
+}
+
+export async function createCustomerPortal(req: Request, res: Response) {
+  try {
+    const user = (req as any).user;
+    return res.json({ ok: true, ...(await createPaddlePortalSession(user.id)) });
+  } catch (error: any) {
+    return res.status(409).json({ ok: false, error: error.message || "Unable to open billing portal." });
+  }
+}
