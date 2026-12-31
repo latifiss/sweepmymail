@@ -29,6 +29,10 @@ export default function PricingPage() {
   const choosePlan = async (tier: SubscriptionTierId) => {
     if (tier === "free") { router.push(signedIn ? "/chat" : "/login"); return; }
     if (!signedIn) { router.push("/login?next=/pricing"); return; }
+    if (billing?.subscription.tier !== "free" && billing?.subscription.paddleSubscriptionId) {
+      await manageBilling();
+      return;
+    }
     setError(""); setLoading(tier);
     try {
       const result = await startBillingCheckout(tier);
