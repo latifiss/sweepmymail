@@ -1,4 +1,5 @@
 import { env } from "../config/env";
+import { reserveAiCredit } from "./billingService";
 import {
   DbEmail,
   getEmailsForUserInRange,
@@ -117,9 +118,14 @@ export async function generateDailySummaryForUser(userId: string): Promise<Daily
 
   let summarized: { text: string; priorityItems: number };
   try {
-    summarized = await summarizeWithDeepSeek(citations);
+    if (!citations.length || !env.DEEPSEEK_API_KEY) {
+      summarized = fallbackSummary(citations);
+    } else {
+      await reserveAiCredit(userId);
+      summarized = await summarizeWithDeepSeek(citations);
+    }
   } catch (error) {
-    console.warn("DeepSeek summary failed, using fallback:", error);
+    console.warn("AI daily summary unavailable; using a non-AI fallback:", error);
     summarized = fallbackSummary(citations);
   }
 
