@@ -205,7 +205,7 @@ One AI credit is consumed by an AI assistant request, AI email draft generation,
 2. Copy each Paddle price ID into the matching backend environment variable.
 3. Set the Paddle default payment link and approve it in Paddle Checkout settings.
 4. Add a Paddle notification destination pointing to `https://YOUR_API_DOMAIN/subscriptions/webhook/paddle`.
-5. Subscribe the notification destination to `subscription.created`, `subscription.updated`, `subscription.canceled`, `subscription.past_due`, `subscription.paused`, and `subscription.resumed` events.
+5. Subscribe the notification destination to `subscription.created`, `subscription.updated`, `subscription.canceled`, `subscription.past_due`, `subscription.paused`, `subscription.resumed`, and `transaction.completed` events.
 6. Copy the destination's secret key into `PADDLE_WEBHOOK_SECRET`.
 7. Use a sandbox API key with `PADDLE_ENVIRONMENT=sandbox` while testing. Switch to a live API key and `PADDLE_ENVIRONMENT=production` for production.
 8. Apply `backend/src/database/migrations/005_billing.sql` to the PostgreSQL database before testing checkout or usage enforcement.
