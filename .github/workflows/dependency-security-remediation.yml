@@ -3,11 +3,10 @@ name: Dependency security remediation
 on:
   push:
     branches:
-      - security/dependency-remediation
+      - chore/dependency-security-remediation
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   remediate:
@@ -57,22 +56,13 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Create dependency remediation pull request
-        uses: peter-evans/create-pull-request@v7
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          branch: chore/dependency-security-remediation
-          delete-branch: true
-          title: "chore: remediate vulnerable npm dependencies"
-          commit-message: "chore: apply compatible npm security updates"
-          body: |
-            ## Summary
-            - Apply npm's non-breaking security remediations to backend and frontend lockfiles.
-            - Avoid force upgrades and major-version dependency changes.
-            - Verify backend typecheck, tests, build, and frontend production build.
-            - Attach npm audit JSON reports to the workflow run for any remaining advisories.
-
-            Review any remaining vulnerabilities before merging.
-          add-paths: |
-            backend/package-lock.json
-            frontend/package-lock.json
+      - name: Commit updated lockfiles
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend/package-lock.json frontend/package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: refresh dependency lockfiles [skip ci]"
+            git push origin HEAD:chore/dependency-security-remediation
+          fi
