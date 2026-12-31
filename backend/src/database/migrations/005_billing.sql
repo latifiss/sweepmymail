@@ -10,6 +10,7 @@ create table if not exists billing_subscriptions (
   current_period_end timestamptz,
   cancel_at_period_end boolean not null default false,
   canceled_at timestamptz,
+  last_event_occurred_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
