@@ -34,6 +34,8 @@ export async function handlePaddleWebhook(req: Request, res: Response) {
   if (!eventId || !eventType) return res.status(400).json({ ok: false, error: "Missing Paddle event metadata." });
 
   try {
+    const previouslyProcessed = await pool.query("select 1 from paddle_webhook_events where event_id=$1", [eventId]);
+    if (previouslyProcessed.rowCount) return res.status(200).json({ ok: true, duplicate: true });
     if (eventType.startsWith("subscription.")) {
       await applyPaddleSubscriptionEvent(event);
     }
