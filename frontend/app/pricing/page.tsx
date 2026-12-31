@@ -77,7 +77,7 @@ export default function PricingPage() {
             );
           })}
         </div>
-        <p className="pricing-page__footnote">AI credits reset at the start of each calendar month. Unused credits do not roll over. Payments and tax are securely handled by Paddle.</p>
+        <p className="pricing-page__footnote">One credit covers an AI assistant request, AI email draft, or AI daily summary. Credits reset at the start of each calendar month and do not roll over. Payments and tax are securely handled by Paddle.</p>
       </div>
     </main>
   );
