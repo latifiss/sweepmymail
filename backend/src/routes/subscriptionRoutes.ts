@@ -1,11 +1,11 @@
 import express from "express";
 import { authMiddleware } from "../middlewares/authMiddleware";
-import { getMySubscription, setMySubscriptionTier } from "../controllers/subscriptionController";
+import { createCustomerPortal, createSubscriptionCheckout, getMySubscription } from "../controllers/subscriptionController";
 
 const router = express.Router();
-
 router.use(authMiddleware);
 router.get("/me", getMySubscription);
-router.patch("/tier", setMySubscriptionTier);
+router.post("/checkout", createSubscriptionCheckout);
+router.post("/portal", createCustomerPortal);
 
 export default router;
