@@ -10,7 +10,7 @@ import {
   RightIcon,
 } from "@/public/icons/svg";
 
-export type PlanTier = "free" | "pro" | "super";
+export type PlanTier = "free" | "starter" | "growth" | "pro" | "super";
 
 export interface SidebarChatItem {
   id: string;
@@ -152,8 +152,10 @@ export default function Sidebar({
 }
 
 function planLabel(plan: PlanTier): string {
-  if (plan === "pro") return "Pro";
   if (plan === "super") return "Super";
+  if (plan === "pro") return "Pro";
+  if (plan === "growth") return "Growth";
+  if (plan === "starter") return "Starter";
   return "Free";
 }
 
