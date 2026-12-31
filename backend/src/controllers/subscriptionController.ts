@@ -18,6 +18,10 @@ export async function createSubscriptionCheckout(req: Request, res: Response) {
     const user = (req as any).user;
     const tier = String(req.body?.tier || "").toLowerCase() as BillingTier;
     if (!paidTiers.has(tier)) return res.status(400).json({ ok: false, error: "Choose a valid paid plan." });
+    const current = await getBillingOverview(user.id);
+    if (current.subscription.tier !== "free" && current.subscription.paddleSubscriptionId) {
+      return res.status(409).json({ ok: false, error: "You already have a paid subscription. Use Manage subscription to change or cancel your plan." });
+    }
     const checkout = await createPaddleCheckout({ id: user.id, email: user.email }, tier as Exclude<BillingTier, "free">);
     return res.json({ ok: true, ...checkout });
   } catch (error: any) {
