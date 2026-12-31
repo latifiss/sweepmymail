@@ -203,7 +203,7 @@ One AI credit is consumed by an AI assistant request, AI email draft generation,
 
 1. Create three recurring monthly prices in Paddle for Starter, Growth, and Pro. Do not configure a trial period.
 2. Copy each Paddle price ID into the matching backend environment variable.
-3. Set the Paddle default payment link and approve it in Paddle Checkout settings.
+3. Set the Paddle default payment link and approve it in Paddle Checkout settings. Enable the Starter, Growth, and Pro prices as allowed upgrade/downgrade options in Paddle Customer Portal settings.
 4. Add a Paddle notification destination pointing to `https://YOUR_API_DOMAIN/subscriptions/webhook/paddle`.
 5. Subscribe the notification destination to `subscription.created`, `subscription.updated`, `subscription.canceled`, `subscription.past_due`, `subscription.paused`, `subscription.resumed`, and `transaction.completed` events.
 6. Copy the destination's secret key into `PADDLE_WEBHOOK_SECRET`.
