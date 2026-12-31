@@ -140,7 +140,7 @@ export default function Sidebar({
         >
           <UpgradeIcon />
           <span className="sidebar__upgrade-text">
-            <span className="sidebar__upgrade-title">Upgrade To PRO</span>
+            <span className="sidebar__upgrade-title">{plan === "free" ? "Explore plans" : "Manage plan"}</span>
             <span className="sidebar__upgrade-subtitle">
               You&apos;re on {planLabel(plan)}
             </span>
