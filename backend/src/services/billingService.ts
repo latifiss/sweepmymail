@@ -18,8 +18,9 @@ const priceIds: Record<Exclude<BillingTier, "free">, string> = {
 };
 
 function isPaidAccess(status: BillingStatus, periodEnd?: string | null) {
-  if (status === "active") return true;
-  return (status === "canceled" || status === "past_due") && Boolean(periodEnd && new Date(periodEnd).getTime() > Date.now());
+  const periodIsCurrent = Boolean(periodEnd && new Date(periodEnd).getTime() > Date.now());
+  if (status === "active") return !periodEnd || periodIsCurrent;
+  return (status === "canceled" || status === "past_due") && periodIsCurrent;
 }
 
 export async function getBillingOverview(userId: string) {
