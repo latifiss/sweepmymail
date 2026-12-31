@@ -130,7 +130,7 @@ export async function applyPaddleSubscriptionEvent(event: any) {
   const customData = data.custom_data || {};
   const subscriptionId = data.id || data.subscription_id;
   const existing = subscriptionId
-    ? await pool.query<{ user_id: string }>("select user_id from billing_subscriptions where paddle_subscription_id=$1", [subscriptionId])
+    ? await pool.query<{ user_id: string }>("select user_id from billing_subscriptions where paddle_subscription_id=$1 or ($2::text is not null and paddle_customer_id=$2) limit 1", [subscriptionId, data.customer_id || null])
     : { rows: [] as { user_id: string }[] };
   const userId = customData.user_id || existing.rows[0]?.user_id;
   if (!userId) throw new Error("Paddle subscription event is missing the associated user_id.");
@@ -147,5 +147,21 @@ export async function applyPaddleSubscriptionEvent(event: any) {
      on conflict (user_id) do update set tier=excluded.tier,status=excluded.status,paddle_customer_id=coalesce(excluded.paddle_customer_id,billing_subscriptions.paddle_customer_id),paddle_subscription_id=coalesce(excluded.paddle_subscription_id,billing_subscriptions.paddle_subscription_id),paddle_price_id=coalesce(excluded.paddle_price_id,billing_subscriptions.paddle_price_id),current_period_start=coalesce(excluded.current_period_start,billing_subscriptions.current_period_start),current_period_end=coalesce(excluded.current_period_end,billing_subscriptions.current_period_end),cancel_at_period_end=excluded.cancel_at_period_end,canceled_at=case when excluded.status='canceled' then now() else null end,last_event_occurred_at=excluded.last_event_occurred_at,updated_at=now()
      where billing_subscriptions.last_event_occurred_at is null or excluded.last_event_occurred_at is null or excluded.last_event_occurred_at >= billing_subscriptions.last_event_occurred_at`,
     [userId, tier, status, data.customer_id || null, subscriptionId || null, priceId, periodStart, periodEnd, cancelAtPeriodEnd, event?.occurred_at || new Date().toISOString()],
+  );
+}
+
+export async function applyPaddleTransactionCompletedEvent(event: any) {
+  const data = event?.data || {};
+  const userId = data.custom_data?.user_id;
+  const subscriptionId = data.subscription_id;
+  if (!userId || !subscriptionId) return;
+  const priceId = data.items?.[0]?.price?.id || data.items?.[0]?.price_id || null;
+  const tier = tierFromPaddlePrice(priceId);
+  await pool.query(
+    `insert into billing_subscriptions (user_id,tier,status,paddle_customer_id,paddle_subscription_id,paddle_price_id,last_event_occurred_at,updated_at)
+     values ($1,$2,'active',$3,$4,$5,$6,now())
+     on conflict (user_id) do update set tier=excluded.tier,status='active',paddle_customer_id=coalesce(excluded.paddle_customer_id,billing_subscriptions.paddle_customer_id),paddle_subscription_id=coalesce(excluded.paddle_subscription_id,billing_subscriptions.paddle_subscription_id),paddle_price_id=coalesce(excluded.paddle_price_id,billing_subscriptions.paddle_price_id),last_event_occurred_at=excluded.last_event_occurred_at,updated_at=now()
+     where billing_subscriptions.last_event_occurred_at is null or excluded.last_event_occurred_at >= billing_subscriptions.last_event_occurred_at`,
+    [userId, tier, data.customer_id || null, subscriptionId, priceId, event?.occurred_at || new Date().toISOString()],
   );
 }
