@@ -14,6 +14,7 @@ create table if not exists billing_subscriptions (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table billing_subscriptions add column if not exists last_event_occurred_at timestamptz;
 create index if not exists billing_subscriptions_customer_idx on billing_subscriptions(paddle_customer_id);
 
 create table if not exists billing_usage_monthly (
