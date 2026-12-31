@@ -31,7 +31,6 @@ router.post("/google/reconnect", authMiddleware, async (req, res) => {
           "profile",
           "https://www.googleapis.com/auth/gmail.modify",
           "https://mail.google.com/",
-          "https://www.googleapis.com/auth/contacts.readonly",
         ],
         ...(user?.email ? { loginHint: user.email } : {}),
         additionalParams: {
@@ -53,14 +52,6 @@ router.post("/google/reconnect", authMiddleware, async (req, res) => {
         error: "Failed to start Google reauthorization",
       });
     }
-
-    const authorizationUrl = new URL(response.url);
-    const requestedScopes = authorizationUrl.searchParams.get("scope")?.split(/\s+/) ?? [];
-    console.log("[Google OAuth] Requested scopes:", requestedScopes);
-    console.log(
-      "[Google OAuth] Contacts scope included:",
-      requestedScopes.includes("https://www.googleapis.com/auth/contacts.readonly")
-    );
 
     return res.json({ url: response.url });
   } catch (error: any) {
