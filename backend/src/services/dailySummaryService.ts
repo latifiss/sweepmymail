@@ -185,7 +185,7 @@ export async function runDailySummarySchedulerTick() {
 }
 
 export function startDailySummaryScheduler() {
-  setInterval(() => {
+  return setInterval(() => {
     runDailySummarySchedulerTick().catch((error) =>
       console.error("Daily summary scheduler tick failed:", error)
     );
