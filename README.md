@@ -186,6 +186,34 @@ cd ../frontend && npm install
 
 ---
 
+## Plans and Paddle Billing
+
+MyMagicMail uses four monthly plans. There is no free trial.
+
+| Plan | Price | AI credits / month | Emails per sync | Categories | Priority keywords |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Free | $0 | 50 | 100 | 1 | 2 |
+| Starter | $7/month | 300 | 200 | 5 | 10 |
+| Growth | $15/month | 1,200 | 500 | 20 | 40 |
+| Pro | $29/month | 3,500 | 1,200 | 100 | 200 |
+
+One AI credit is consumed by an AI assistant request, AI email draft generation, or an AI daily summary. Credits reset at the beginning of each calendar month and do not roll over. The backend blocks new AI work when the allowance is exhausted and exposes usage so the UI can warn at 70%.
+
+### Paddle setup
+
+1. Create three recurring monthly prices in Paddle for Starter, Growth, and Pro. Do not configure a trial period.
+2. Copy each Paddle price ID into the matching backend environment variable.
+3. Set the Paddle default payment link and approve it in Paddle Checkout settings.
+4. Add a Paddle notification destination pointing to `https://YOUR_API_DOMAIN/subscriptions/webhook/paddle`.
+5. Subscribe the notification destination to `subscription.created`, `subscription.updated`, `subscription.canceled`, `subscription.past_due`, and `subscription.paused` events.
+6. Copy the destination's secret key into `PADDLE_WEBHOOK_SECRET`.
+7. Use a sandbox API key with `PADDLE_ENVIRONMENT=sandbox` while testing. Switch to a live API key and `PADDLE_ENVIRONMENT=production` for production.
+8. Apply `backend/src/database/migrations/005_billing.sql` to the PostgreSQL database before testing checkout or usage enforcement.
+
+Required backend variables: `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `PADDLE_ENVIRONMENT`, `PADDLE_PRICE_ID_STARTER`, `PADDLE_PRICE_ID_GROWTH`, and `PADDLE_PRICE_ID_PRO`.
+
+The authenticated API exposes `GET /subscriptions/me`, `POST /subscriptions/checkout`, and `POST /subscriptions/portal`. Paddle webhook events are signature-verified and deduplicated before subscription state is synchronized. The application never trusts a tier sent by the browser.
+
 ## Environment Variables
 
 Create `backend/.env` with:
