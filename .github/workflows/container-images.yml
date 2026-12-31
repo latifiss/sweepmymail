@@ -43,7 +43,9 @@ jobs:
           version: v1.33.0
 
       - name: Validate Kustomize resources
-        run: kubectl kustomize k8s/base > /dev/null
+        run: |
+          kubectl kustomize k8s/base > /dev/null
+          kubectl kustomize k8s/overlays/production > /dev/null
 
       - name: Validate Docker Compose configuration
         run: docker compose config --quiet
