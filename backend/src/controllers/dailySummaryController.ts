@@ -24,6 +24,7 @@ export const regenerateDailySummary = async (req: Request, res: Response) => {
     const summary = await generateDailySummaryForUser(userId);
     return res.json({ ok: true, summary });
   } catch (error: any) {
-    return res.status(500).json({ ok: false, error: error.message || String(error) });
+    const status = error?.status === 402 ? 402 : 500;
+    return res.status(status).json({ ok: false, code: error?.code || "SUMMARY_FAILED", error: error.message || String(error) });
   }
 };
