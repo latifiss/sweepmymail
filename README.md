@@ -406,6 +406,7 @@ The current backend process starts the daily-summary, scheduled-email, and inbox
 - Kubernetes manifests use example domains and image tags deliberately; they must be replaced with your real deployment values.
 - Apply database migrations as a controlled release step, not from every container startup.
 - For production, pin images to immutable SHA tags (or image digests), enable encryption at rest for Kubernetes Secrets, and use a managed secret store where available.
+- Before a release, run `docker compose config --quiet` and `kubectl kustomize k8s/base`; the container workflow performs both checks automatically.
 
 ---
 
