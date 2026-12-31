@@ -3,7 +3,7 @@ name: Frontend Production Check
 on:
   workflow_dispatch:
   push:
-    branches: [ui-redesign, feat/production-agent-backend]
+    branches: [main, ui-redesign, feat/production-agent-backend]
     paths:
       - "frontend/**"
       - ".github/workflows/frontend-production-check.yml"
