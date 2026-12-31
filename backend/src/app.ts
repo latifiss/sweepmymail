@@ -2,6 +2,7 @@ import express from "express";
 import morgan from "morgan";
 import cors from "cors";
 import { env } from "./config/env";
+import { checkDatabaseConnection } from "./auth/auth";
 import authRoutes from "./routes/authRoutes";
 import { betterAuthHandler } from "./routes/betterAuthRoutes";
 import emailRoutes from "./routes/emailRoutes";
@@ -14,7 +15,19 @@ import { handlePaddleWebhook } from "./controllers/paddleWebhookController";
 
 export function createApp() {
   const app = express();
+  app.disable("x-powered-by");
   app.use(cors({ origin: function (origin, callback) { if (!origin) return callback(null, true); if (env.AUTH_TRUSTED_ORIGINS.includes(origin)) return callback(null, true); return callback(new Error("Not allowed by CORS")); }, credentials: true }));
+
+  // Kubernetes/Docker liveness must not depend on external services.
+  app.get("/health/live", (_req, res) => res.status(200).json({ status: "ok" }));
+  app.get("/health/ready", async (_req, res) => {
+    const database = await checkDatabaseConnection();
+    if (!database.ok) {
+      return res.status(503).json({ status: "not_ready", checks: { database: "unavailable" } });
+    }
+    return res.status(200).json({ status: "ready", checks: { database: "ok" } });
+  });
+
   app.all("/api/auth/*splat", betterAuthHandler);
   app.post("/subscriptions/webhook/paddle", express.raw({ type: "application/json" }), handlePaddleWebhook);
   app.use(express.json({ limit: "10mb" }));

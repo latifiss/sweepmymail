@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mymagicmail-config
+  namespace: mymagicmail
+data:
+  NODE_ENV: production
+  PORT: "7000"
+  FRONTEND_URL: https://app.example.com
+  BETTER_AUTH_URL: https://api.example.com
+  AUTH_TRUSTED_ORIGINS: https://app.example.com
+  DATABASE_POOL_MAX: "10"
+  DATABASE_IDLE_TIMEOUT_MS: "30000"
+  DATABASE_CONNECTION_TIMEOUT_MS: "10000"
+  DATABASE_SSL: "true"

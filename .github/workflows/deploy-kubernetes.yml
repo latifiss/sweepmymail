@@ -1,0 +1,70 @@
+name: Deploy to Kubernetes
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Immutable image tag published by the Container images workflow (for example sha-abc1234)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mymagicmail-production-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy production manifests
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Validate image tag
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          if [[ ! "$IMAGE_TAG" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
+            echo "Invalid container image tag."
+            exit 1
+          fi
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: v1.33.0
+
+      - name: Configure cluster access
+        env:
+          KUBECONFIG_CONTENT: ${{ secrets.KUBECONFIG }}
+        run: |
+          if [ -z "$KUBECONFIG_CONTENT" ]; then
+            echo "Configure the KUBECONFIG repository/environment secret before deploying."
+            exit 1
+          fi
+          install -m 600 /dev/null "$RUNNER_TEMP/kubeconfig"
+          printf '%s' "$KUBECONFIG_CONTENT" > "$RUNNER_TEMP/kubeconfig"
+          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
+
+      - name: Render production manifests
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          sed -i "s/REPLACE_WITH_IMAGE_TAG/$IMAGE_TAG/g" k8s/overlays/production/kustomization.yaml
+          kubectl kustomize k8s/overlays/production > "$RUNNER_TEMP/mymagicmail-rendered.yaml"
+
+      - name: Apply Kubernetes resources
+        run: kubectl apply -f "$RUNNER_TEMP/mymagicmail-rendered.yaml"
+
+      - name: Wait for backend rollout
+        run: kubectl -n mymagicmail rollout status deployment/mymagicmail-backend --timeout=180s
+
+      - name: Wait for frontend rollout
+        run: kubectl -n mymagicmail rollout status deployment/mymagicmail-frontend --timeout=180s
+
+      - name: Show deployment status
+        run: kubectl -n mymagicmail get deployments,pods,services,ingress,hpa

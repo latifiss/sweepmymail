@@ -33,6 +33,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
     "start-server-and-test": "^3.0.2",
-    "typescript": "^5"
+    "typescript": "^5",
+    "sass": "^1.109.0"
   }
 }
