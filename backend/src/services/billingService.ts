@@ -102,17 +102,18 @@ export async function createPaddleCheckout(user: { id: string; email: string }, 
 
 export async function createPaddlePortalSession(userId: string) {
   if (!env.PADDLE_API_KEY) throw new Error("Paddle billing is not configured yet.");
-  const result = await pool.query<{ paddle_customer_id: string }>("select paddle_customer_id from billing_subscriptions where user_id=$1", [userId]);
+  const result = await pool.query<{ paddle_customer_id: string; paddle_subscription_id: string }>("select paddle_customer_id,paddle_subscription_id from billing_subscriptions where user_id=$1", [userId]);
   const customerId = result.rows[0]?.paddle_customer_id;
   if (!customerId) throw new Error("No paid Paddle subscription is linked to this account yet.");
+  const subscriptionId = result.rows[0]?.paddle_subscription_id;
   const response = await fetch(`${env.PADDLE_API_BASE_URL}/customers/${encodeURIComponent(customerId)}/portal-sessions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${env.PADDLE_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({}),
+    body: JSON.stringify(subscriptionId ? { subscription_ids: [subscriptionId] } : {}),
   });
   const payload = await response.json() as any;
   if (!response.ok) throw new Error(payload?.error?.detail || payload?.error?.message || "Unable to open billing portal.");
-  const url = payload?.data?.urls?.general?.overview || payload?.data?.urls?.subscriptions?.[0]?.update_payment_method;
+  const url = payload?.data?.urls?.subscriptions?.[0]?.view_subscription || payload?.data?.urls?.general?.overview;
   if (!url) throw new Error("Paddle did not return a customer portal URL.");
   return { url };
 }
