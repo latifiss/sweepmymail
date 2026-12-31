@@ -2,7 +2,7 @@ const backendUrl = () => process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhos
 
 export type BillingOverview = {
   ok?: boolean;
-  subscription: { tier: "free" | "starter" | "growth" | "pro"; status: string; currentPeriodEnd: string | null; cancelAtPeriodEnd: boolean };
+  subscription: { tier: "free" | "starter" | "growth" | "pro"; status: string; paddleCustomerId: string | null; paddleSubscriptionId: string | null; currentPeriodStart: string | null; currentPeriodEnd: string | null; cancelAtPeriodEnd: boolean };
   plan: { id: string; name: string; price: number; monthlyCredits: number; maxFetchPerSync: number; maxDeleteBatch: number; maxCategories: number; maxPriorityKeywords: number };
   usage: { usedCredits: number; creditLimit: number; remainingCredits: number; usagePercent: number; warning: boolean; exhausted: boolean; periodStart: string };
 };
