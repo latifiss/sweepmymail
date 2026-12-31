@@ -141,9 +141,10 @@ export async function applyPaddleSubscriptionEvent(event: any) {
   const periodStart = data.current_billing_period?.starts_at || data.started_at || null;
   const cancelAtPeriodEnd = Boolean(data.scheduled_change?.action === "cancel");
   await pool.query(
-    `insert into billing_subscriptions (user_id,tier,status,paddle_customer_id,paddle_subscription_id,paddle_price_id,current_period_start,current_period_end,cancel_at_period_end,canceled_at,updated_at)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,case when $3='canceled' then now() else null end,now())
-     on conflict (user_id) do update set tier=excluded.tier,status=excluded.status,paddle_customer_id=coalesce(excluded.paddle_customer_id,billing_subscriptions.paddle_customer_id),paddle_subscription_id=coalesce(excluded.paddle_subscription_id,billing_subscriptions.paddle_subscription_id),paddle_price_id=coalesce(excluded.paddle_price_id,billing_subscriptions.paddle_price_id),current_period_start=coalesce(excluded.current_period_start,billing_subscriptions.current_period_start),current_period_end=coalesce(excluded.current_period_end,billing_subscriptions.current_period_end),cancel_at_period_end=excluded.cancel_at_period_end,canceled_at=case when excluded.status='canceled' then now() else null end,updated_at=now()`,
-    [userId, tier, status, data.customer_id || null, subscriptionId || null, priceId, periodStart, periodEnd, cancelAtPeriodEnd],
+    `insert into billing_subscriptions (user_id,tier,status,paddle_customer_id,paddle_subscription_id,paddle_price_id,current_period_start,current_period_end,cancel_at_period_end,canceled_at,last_event_occurred_at,updated_at)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,case when $3='canceled' then now() else null end,$10,now())
+     on conflict (user_id) do update set tier=excluded.tier,status=excluded.status,paddle_customer_id=coalesce(excluded.paddle_customer_id,billing_subscriptions.paddle_customer_id),paddle_subscription_id=coalesce(excluded.paddle_subscription_id,billing_subscriptions.paddle_subscription_id),paddle_price_id=coalesce(excluded.paddle_price_id,billing_subscriptions.paddle_price_id),current_period_start=coalesce(excluded.current_period_start,billing_subscriptions.current_period_start),current_period_end=coalesce(excluded.current_period_end,billing_subscriptions.current_period_end),cancel_at_period_end=excluded.cancel_at_period_end,canceled_at=case when excluded.status='canceled' then now() else null end,last_event_occurred_at=excluded.last_event_occurred_at,updated_at=now()
+     where billing_subscriptions.last_event_occurred_at is null or excluded.last_event_occurred_at is null or excluded.last_event_occurred_at >= billing_subscriptions.last_event_occurred_at`,
+    [userId, tier, status, data.customer_id || null, subscriptionId || null, priceId, periodStart, periodEnd, cancelAtPeriodEnd, event?.occurred_at || new Date().toISOString()],
   );
 }
