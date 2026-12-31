@@ -124,7 +124,8 @@ export async function generateDailySummaryForUser(userId: string): Promise<Daily
       await reserveAiCredit(userId);
       summarized = await summarizeWithDeepSeek(citations);
     }
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.code === "AI_CREDITS_EXHAUSTED") throw error;
     console.warn("AI daily summary unavailable; using a non-AI fallback:", error);
     summarized = fallbackSummary(citations);
   }
