@@ -1,0 +1,81 @@
+name: Dependency lockfile sync and validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "backend/package.json"
+      - "backend/package-lock.json"
+      - "frontend/package.json"
+      - "frontend/package-lock.json"
+
+permissions:
+  contents: write
+
+jobs:
+  sync-and-validate:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out pull request branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Sync backend lockfile
+        working-directory: backend
+        run: |
+          npm audit fix --package-lock-only || true
+          npm install --package-lock-only --ignore-scripts
+
+      - name: Install and validate backend
+        working-directory: backend
+        run: |
+          npm ci
+          npm audit --json > ../backend-audit.json || true
+          npm run typecheck
+          npm test
+          npm run build
+
+      - name: Sync frontend lockfile
+        working-directory: frontend
+        run: |
+          npm audit fix --package-lock-only || true
+          npm install --package-lock-only --ignore-scripts
+
+      - name: Install and validate frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm audit --json > ../frontend-audit.json || true
+          npm run build
+
+      - name: Upload remaining audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit-reports
+          path: |
+            backend-audit.json
+            frontend-audit.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Commit synchronized lockfiles
+        env:
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend/package-lock.json frontend/package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync dependency lockfiles [skip ci]"
+            git push origin "HEAD:refs/heads/$PR_BRANCH"
+          fi
