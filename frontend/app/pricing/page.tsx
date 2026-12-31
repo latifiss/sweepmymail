@@ -17,11 +17,11 @@ export default function PricingPage() {
   const [signedIn, setSignedIn] = useState(false);
 
   const refresh = useCallback(async () => {
-    try {
-      const [session, overview] = await Promise.all([getBetterAuthSession(), getBillingOverview()]);
-      setSignedIn(Boolean(session?.user));
-      setBilling(overview);
-    } catch { setSignedIn(false); }
+    const session = await getBetterAuthSession();
+    setSignedIn(Boolean(session?.user));
+    if (session?.user) {
+      try { setBilling(await getBillingOverview()); } catch { setBilling(null); }
+    }
   }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
