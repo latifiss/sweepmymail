@@ -21,7 +21,7 @@ export function parseEmailSearchIntent(input: string, now = new Date()): EmailSe
   const limit = Math.min(100, Math.max(1, Number(limitMatch?.[1] || 10)));
 
   const unread = /\b(unread|unread messages?)\b/i.test(text);
-  const senderMatch = text.match(/\bfrom\s+(.+?)(?=\s+(?:this week|last week|today|yesterday|this month|last month|in the last|during|between|after|before|with|that|which)\b|[?.!,]|$)/i);
+  const senderMatch = text.match(/\bfrom\s+(?!this week\b|last week\b|today\b|yesterday\b|this month\b|last month\b)(.+?)(?=\s+(?:this week|last week|today|yesterday|this month|last month|in the last|during|between|after|before|with|that|which)\b|[?.!,]|$)/i);
   let sender = senderMatch?.[1]?.trim().replace(/^(?:the\s+)?/i, "");
   if (sender) {
     sender = sender.replace(/\b(?:emails?|messages?)\b/gi, "").trim();
