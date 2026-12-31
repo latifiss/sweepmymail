@@ -33,29 +33,17 @@ export async function handlePaddleWebhook(req: Request, res: Response) {
   const eventType = String(event?.event_type || "");
   if (!eventId || !eventType) return res.status(400).json({ ok: false, error: "Missing Paddle event metadata." });
 
-  const client = await pool.connect();
   try {
-    await client.query("begin");
-    const inserted = await client.query(
-      "insert into paddle_webhook_events (event_id,event_type,occurred_at) values ($1,$2,$3) on conflict (event_id) do nothing returning event_id",
-      [eventId, eventType, event?.occurred_at || null],
-    );
-    if (!inserted.rowCount) {
-      await client.query("commit");
-      return res.status(200).json({ ok: true, duplicate: true });
-    }
-    await client.query("commit");
     if (eventType.startsWith("subscription.")) {
       await applyPaddleSubscriptionEvent(event);
     }
+    await pool.query(
+      "insert into paddle_webhook_events (event_id,event_type,occurred_at) values ($1,$2,$3) on conflict (event_id) do nothing",
+      [eventId, eventType, event?.occurred_at || null],
+    );
     return res.status(200).json({ ok: true, eventType });
   } catch (error) {
-    await client.query("rollback").catch(() => undefined);
-    // Allow Paddle to retry failed events by removing the idempotency record.
-    await pool.query("delete from paddle_webhook_events where event_id=$1", [eventId]).catch(() => undefined);
     console.error("[billing] Paddle webhook processing failed:", error);
     return res.status(500).json({ ok: false, error: "Unable to process Paddle event." });
-  } finally {
-    client.release();
   }
 }
