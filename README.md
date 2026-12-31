@@ -208,7 +208,7 @@ One AI credit is consumed by an AI assistant request, AI email draft generation,
 5. Subscribe the notification destination to `subscription.created`, `subscription.updated`, `subscription.canceled`, `subscription.past_due`, `subscription.paused`, `subscription.resumed`, and `transaction.completed` events.
 6. Copy the destination's secret key into `PADDLE_WEBHOOK_SECRET`.
 7. Use a sandbox API key with `PADDLE_ENVIRONMENT=sandbox` while testing. Switch to a live API key and `PADDLE_ENVIRONMENT=production` for production.
-8. Apply `backend/src/database/migrations/005_billing.sql` to the PostgreSQL database before testing checkout or usage enforcement.
+8. From the `backend` directory, run `npm run migrate:billing` with `DATABASE_URL` configured before testing checkout or usage enforcement.
 
 The Paddle API key needs permission to create transactions and customer portal sessions (`transaction.write` and `customer_portal_session.write`).\n\nRequired backend variables: `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `PADDLE_ENVIRONMENT`, `PADDLE_PRICE_ID_STARTER`, `PADDLE_PRICE_ID_GROWTH`, and `PADDLE_PRICE_ID_PRO`.
 
