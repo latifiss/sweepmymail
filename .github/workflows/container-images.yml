@@ -30,8 +30,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  validate-deployment:
+    name: Validate Compose and Kubernetes manifests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: v1.33.0
+
+      - name: Validate Kustomize resources
+        run: kubectl kustomize k8s/base > /dev/null
+
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+
   backend:
     name: Build backend image
+    needs: validate-deployment
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -74,6 +93,7 @@ jobs:
 
   frontend:
     name: Build frontend image
+    needs: validate-deployment
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
