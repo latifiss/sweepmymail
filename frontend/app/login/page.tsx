@@ -12,6 +12,11 @@ export default function LoginPage() {
       const backendBaseUrl =
         process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:7000'
 
+      const requestedNext = new URLSearchParams(window.location.search).get('next')
+      const nextPath = requestedNext && requestedNext.startsWith('/') && !requestedNext.startsWith('//')
+        ? requestedNext
+        : '/'
+
       const response = await fetch(
         `${backendBaseUrl}/api/auth/sign-in/social`,
         {
@@ -22,7 +27,7 @@ export default function LoginPage() {
           credentials: 'include',
           body: JSON.stringify({
             provider: 'google',
-            callbackURL: `${window.location.origin}/`,
+            callbackURL: `${window.location.origin}${nextPath}`,
           }),
         }
       )
