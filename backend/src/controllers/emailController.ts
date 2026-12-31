@@ -109,9 +109,9 @@ export const generateEmail = async (req: Request, res: Response) => {
   try {
     if (!env.OPENROUTER_API_KEY) return res.status(500).json({ ok: false, error: "AI generation is not configured" });
 
-    await reserveAiCredit((req as any).user.id as string);
     const instruction = requiredString(req.body?.instruction, "instruction");
     const recipientContext = typeof req.body?.recipientContext === "string" ? req.body.recipientContext.trim() : "";
+    await reserveAiCredit((req as any).user.id as string);
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
