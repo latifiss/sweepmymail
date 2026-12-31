@@ -381,10 +381,10 @@ No credentials, domains, certificates, cluster details, or secret values are com
 2. Create the `mymagicmail-secrets` Secret in the `mymagicmail` namespace using your cloud secret manager / External Secrets integration or a secure deployment process. It must provide the backend's required credentials, including `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `JWT_SECRET`, and the configured Paddle, AI-provider, and SMTP variables. Do not commit a Secret manifest containing real values.
 3. Configure DNS for the frontend and API hosts to point to the cluster ingress controller. Install an NGINX Ingress Controller and configure TLS using cert-manager or a TLS Secret named `mymagicmail-tls`.
 4. Set the GitHub Actions variable `NEXT_PUBLIC_BACKEND_URL` to the public API origin and publish the images. If GHCR is private, configure `imagePullSecrets` for the namespace.
-5. Replace the two `sha-REPLACE_WITH_COMMIT_SHA` image tags in `k8s/base/backend-deployment.yaml` and `k8s/base/frontend-deployment.yaml` with the same commit's immutable `sha-...` tags from GHCR.
-6. Ensure the cluster has the Metrics Server installed for the frontend HPA. Confirm the Supabase database is reachable from the cluster and run the existing billing migration once before enabling paid checkout.
+5. Ensure the cluster has the Metrics Server installed for the frontend HPA. Confirm the Supabase database is reachable from the cluster and run the existing billing migration once before enabling paid checkout.
+6. For the optional GitHub Actions deployment workflow, add a protected GitHub Environment named `production` and configure its `KUBECONFIG` secret with the cluster kubeconfig. Configure GHCR pull access in the cluster if the image packages are private.
 
-Then validate and apply:
+Then validate and apply the base manifests manually:
 
 ```bash
 kubectl kustomize k8s/base
@@ -394,6 +394,8 @@ kubectl -n mymagicmail rollout status deployment/mymagicmail-backend
 kubectl -n mymagicmail rollout status deployment/mymagicmail-frontend
 kubectl -n mymagicmail get pods
 ```
+
+For image-tag substitution, the production Kustomize overlay is at `k8s/overlays/production`. After configuring the GitHub `production` environment and its `KUBECONFIG` secret, use Actions → Deploy to Kubernetes → Run workflow and provide the immutable `sha-...` tag published by the Container images workflow. This deployment workflow applies the overlay and waits for both rollouts.
 
 #### Important scheduler scaling constraint
 
