@@ -15,7 +15,8 @@
     "start": "node dist/index.js",
     "test": "node --import=tsx --test tests/*.test.ts",
     "test:watch": "jest --watch",
-    "test:ci": "node --import=tsx --test tests/*.test.ts"
+    "test:ci": "node --import=tsx --test tests/*.test.ts",
+    "migrate:billing": "tsx scripts/migrate-billing.ts"
   },
   "dependencies": {
     "@microsoft/microsoft-graph-client": "^3.0.7",
