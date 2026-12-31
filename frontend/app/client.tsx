@@ -378,7 +378,7 @@ export default function HomePage() {
               Simple, Transparent Pricing
             </h2>
             <p className="section-subtitle section-subtitle--light">
-              Start free, pay only when you need more. No subscriptions.
+              Start free, then choose a monthly plan when you need more AI credits.
             </p>
             <div className="pricing-stats">
               <div className="stat-card">
