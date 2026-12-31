@@ -89,6 +89,8 @@ function renderParagraph(
   );
 }
 
+type ParsedLine = { type: "bullet" | "numbered" | "text"; text: string };
+
 export function ChatResponseContent({
   content,
   citations = [],
@@ -114,7 +116,7 @@ export function ChatResponseContent({
     <div className="chat-response__content">
       {blocks.map((block, blockIndex) => {
         const lines = block.split("\n").map((line) => line.trim()).filter(Boolean);
-        const items = lines.flatMap((line) => {
+        const items: ParsedLine[] = lines.flatMap((line): ParsedLine[] => {
           const bulletParts = line.match(/^[-*•]\s+(.+)$/);
           if (bulletParts) return [{ type: "bullet" as const, text: bulletParts[1] }];
           const numbered = line.match(/^\d+[.)]\s+(.+)$/);
