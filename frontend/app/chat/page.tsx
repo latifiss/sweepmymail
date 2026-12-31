@@ -208,10 +208,10 @@ export default function ChatPage() {
     let cancelled = false;
     (async () => {
       try {
-        const [items, ctx, session, plan] = await Promise.all([listAgentConversations(), getAgentContext(), getBetterAuthSession(), getBillingOverview()]);
+        const [items, ctx, session, plan] = await Promise.all([listAgentConversations(), getAgentContext(), getBetterAuthSession(), getBillingOverview().catch(() => null)]);
         if (session?.user?.email) setEmail(session.user.email);
         if (cancelled) return;
-        setConversations(items); setContext(ctx); setBilling(plan);
+        setConversations(items); setContext(ctx); if (plan) setBilling(plan);
         const newest = items.find((item) => item.status === "active");
         if (newest) await loadConversation(newest.id);
       } catch {}
