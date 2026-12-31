@@ -3,7 +3,7 @@ import type { ResponseBlock, EmailRef, EmailDraft, ScheduleEvent } from "@/compo
 const baseUrl = () => process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:7000";
 
 export type AgentConversation = { id: string; user_id: string; title: string; status: "active" | "archived"; created_at: string; updated_at: string };
-export type StoredAgentMessage = { id: string; conversation_id: string; role: "user" | "assistant" | "system" | "tool"; content: unknown; metadata?: Record<string, unknown>; tool_name?: string | null; tool_call_id?: string | null; tool_result?: unknown; created_at: string };
+export type StoredAgentMessage = { id: string; conversation_id: string; role: "user" | "assistant" | "system" | "tool"; content: unknown; metadata?: Record<string, unknown>; tool_name?: string | null; tool_call_id?: string | null; tool_result?: unknown; tool_input?: unknown; created_at: string };
 export type AgentContext = { inbox: { syncedEmails: number; unread: number; important: number }; categories: Array<{ id: string; label: string; emailCount: number }>; automations: { total: number; active: number; paused: number }; scheduled: { pending: number; total: number }; usage: { requestsToday: number; tokensToday: number; requestLimit: number; tokenLimit: number }; generatedAt: string };
 export type AgentUIMessage = { id: string; role: "user" | "assistant" | "tool"; parts: Array<Record<string, unknown>> };
 export type ApprovalRequest = { approvalId: string; toolName: string; input: unknown; toolCallId?: string };
