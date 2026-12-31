@@ -8,6 +8,7 @@ import { env } from "../config/env";
 import { getAgentContext } from "../agent/agent.context";
 import { consumeAgentQuota, finishRequest, getAgentUsage, startRequest, validateAgentInput } from "../agent/agent.runtime";
 import { agentErrorResponse, getRequestId } from "../agent/agent.http";
+import { reserveAiCredit } from "../services/billingService";
 
 const router = express.Router();
 
@@ -42,6 +43,7 @@ async function handleChat(req:express.Request,res:express.Response,next:express.
     const messages=req.body?.messages;
     validateAgentInput(messages);
     await consumeAgentQuota(user.id);
+    await reserveAiCredit(user.id);
     const conversation=await ensureConversationForUser(user.id,req.body?.conversationId);
     const lastUserMessage=[...messages].reverse().find((message:any)=>message?.role==="user");
     const lastUserContent=Array.isArray(lastUserMessage?.parts)?lastUserMessage.parts.filter((part:any)=>part?.type==="text").map((part:any)=>part.text).join(" "):typeof lastUserMessage?.content==="string"?lastUserMessage.content:"";
