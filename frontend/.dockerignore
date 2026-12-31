@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+coverage
+cypress/videos
+cypress/screenshots
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+.git
+.gitignore
+.github
+.vscode
+.idea
+.DS_Store
