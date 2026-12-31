@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { Request, Response } from "express";
 import { env } from "../config/env";
-import { applyPaddleSubscriptionEvent } from "../services/billingService";
+import { applyPaddleSubscriptionEvent, applyPaddleTransactionCompletedEvent } from "../services/billingService";
 import { pool } from "../auth/auth";
 
 function verifyPaddleSignature(rawBody: Buffer, header: string, secret: string) {
@@ -38,6 +38,8 @@ export async function handlePaddleWebhook(req: Request, res: Response) {
     if (previouslyProcessed.rowCount) return res.status(200).json({ ok: true, duplicate: true });
     if (eventType.startsWith("subscription.")) {
       await applyPaddleSubscriptionEvent(event);
+    } else if (eventType === "transaction.completed") {
+      await applyPaddleTransactionCompletedEvent(event);
     }
     await pool.query(
       "insert into paddle_webhook_events (event_id,event_type,occurred_at) values ($1,$2,$3) on conflict (event_id) do nothing",
