@@ -33,7 +33,7 @@ export default function HomePage() {
 
   useEffect(() => {
     if (token) {
-      router.replace('/subscriptions')
+      router.replace('/chat')
       return
     }
 
